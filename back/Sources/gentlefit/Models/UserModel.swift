@@ -69,3 +69,24 @@ final class UserModel: Model, Content, @unchecked Sendable {
         self.$healthObjective.id = healthObjectiveID
     }
 }
+
+extension UserModel {
+    func toDTO() -> UserDTO {
+        UserDTO(
+            id: id,
+            firstName: firstName,
+            lastName: lastName,
+            email: email,
+            height: height,
+            weight: weightEntries.first?.weight,
+            gender: gender,
+            healthGoal: healthObjective?.name,
+            dietaryPreferences: foodPreferences.map( { $0.name })
+        )
+    }
+
+    func toNewUserDTO() -> NewUserDTO {
+        NewUserDTO(id: id, firstName: firstName, lastName: lastName
+                   , email: email)
+    }
+}
