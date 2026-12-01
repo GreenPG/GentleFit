@@ -17,6 +17,28 @@ func configure(_ app: Application) async throws {
         database: Environment.get("DATABASE_NAME") ?? "vapor_database"
     ), as: .mysql)
 
+    // Référentiels
+    app.migrations.add(CreateHealthObjective())
+    app.migrations.add(CreateFoodPreference())
+    app.migrations.add(CreateActivityType())
+    app.migrations.add(CreateFood())
+
+    // Entités principales
+    app.migrations.add(CreateUser())
+    app.migrations.add(CreateActivitySubtype())
+
+    // Dépendances User
+    app.migrations.add(CreateActivityGoal())
+    app.migrations.add(CreateActivity())
+    app.migrations.add(CreateWeeklyObjective())
+    app.migrations.add(CreateMeal())
+    app.migrations.add(CreateDailyNutritionalTarget())
+    app.migrations.add(CreateWeightEntry())
+
+    // Tables pivots
+    app.migrations.add(CreateUserFoodPreference())
+    app.migrations.add(CreateMealFood())
+
     // register routes
     try routes(app)
 }
