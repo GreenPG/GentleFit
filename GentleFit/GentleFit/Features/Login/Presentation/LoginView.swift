@@ -73,6 +73,9 @@ struct LoginView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .disabled(viewModel.state.isLoginDisabled)
+                        Text(viewModel.state.hasLoginFailed ? viewModel.state.loginErrorMessage : "")
+                            .foregroundStyle(.red)
+                            .font(.caption)
                         HStack(alignment: .top, spacing: 5) {
                             Text("Pas encore de compte ?")
                                 .font(.caption)

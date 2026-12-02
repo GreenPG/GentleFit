@@ -81,6 +81,9 @@ struct SignInView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .disabled(viewModel.state.isSigninButtonDisabled)
+                        Text(viewModel.state.hasSignInSucceed ? "" : "Error during sign in")
+                            .foregroundStyle(.red)
+                            .font(.caption)
                         HStack(alignment: .top, spacing: 5) {
                             Text("Vous avez déjà un compte ?")
                                 .font(.caption)

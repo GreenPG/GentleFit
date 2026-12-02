@@ -44,9 +44,6 @@ final class LoginViewModel {
         state.hasLoginFailed = false
         checkEmail()
         checkPassword()
-//        guard !state.isLoginDisabled else {
-//            return
-//        }
 
         do {
             try await authManager.login(email: state.email, password: state.password)
