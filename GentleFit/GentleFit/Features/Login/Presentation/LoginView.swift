@@ -45,21 +45,34 @@ struct LoginView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         AuthenticationTextField(
                             input: $viewModel.state.email,
+                            isInputValid: $viewModel.state.isEmailValid,
                             textFieldType: .email
                         )
                         AuthenticationTextField(
                             input: $viewModel.state.password,
+                            isInputValid: $viewModel.state.isPasswordValid,
                             textFieldType: .password
                         )
                     }
                     VStack(spacing: 20) {
-                        Button("Connexion") {
-
+                        Button {
+                            Task {
+                                viewModel.state.isLoading = true
+                                await viewModel.submitLogin()
+                                viewModel.state.isLoading = false
+                            }
+                        } label: {
+                            if viewModel.state.isLoading {
+                                ProgressView()
+                            } else {
+                                Text("Connexion")
+                            }
                         }
                         .buttonStyle(.glassProminent)
                         .buttonSizing(.flexible)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, alignment: .center)
+                        .disabled(viewModel.state.isLoginDisabled)
                         HStack(alignment: .top, spacing: 5) {
                             Text("Pas encore de compte ?")
                                 .font(.caption)
@@ -83,6 +96,12 @@ struct LoginView: View {
         }
         .navigationBarBackButtonHidden()
         .ignoresSafeArea()
+        .onChange(of: viewModel.state.email) {
+            viewModel.checkEmail()
+        }
+        .onChange(of: viewModel.state.password) {
+            viewModel.checkPassword()
+        }
     }
 }
 

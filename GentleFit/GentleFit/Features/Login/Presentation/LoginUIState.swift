@@ -7,7 +7,18 @@
 
 import Foundation
 
-struct LoginUIStater {
+struct LoginUIState {
+
+    // Input variables
     var email = ""
     var password = ""
+
+    // Input validation flags
+    var isEmailValid = true
+    var isPasswordValid = true
+
+    var loginErrorMessage = ""
+    var hasLoginFailed = false
+    var isLoginDisabled = false
+    var isLoading = false
 }

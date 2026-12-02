@@ -46,26 +46,41 @@ struct SignInView: View {
                         .padding(.vertical, 40)
                     VStack(alignment: .leading, spacing: 20) {
                         AuthenticationTextField(
-                            input: $viewModel.state.firstName, textFieldType: .firstName
+                            input: $viewModel.state.firstName,
+                            isInputValid: $viewModel.state.isFirstNameValid,
+                            textFieldType: .firstName
                         )
-                        AuthenticationTextField(input: $viewModel.state.lastName, textFieldType: .lastName)
+                        AuthenticationTextField(
+                            input: $viewModel.state.lastName,
+                            isInputValid: $viewModel.state.isLastNameValid,
+                            textFieldType: .lastName
+                        )
                         AuthenticationTextField(
                             input: $viewModel.state.email,
+                            isInputValid: $viewModel.state.isEmailValid,
                             textFieldType: .email
                         )
                         AuthenticationTextField(
                             input: $viewModel.state.password,
+                            isInputValid: $viewModel.state.isPasswordValid,
                             textFieldType: .password
                         )
                     }
                     VStack(spacing: 20) {
-                        Button("Insrivez-vous") {
-
+                        Button {
+                            Task {
+                                viewModel.state.isLoading = true
+                                await viewModel.submitSignIn()
+                                viewModel.state.isLoading = false
+                            }
+                        } label: {
+                           Text("Inscription")
                         }
                         .buttonStyle(.glassProminent)
                         .buttonSizing(.flexible)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, alignment: .center)
+                        .disabled(viewModel.state.isSigninButtonDisabled)
                         HStack(alignment: .top, spacing: 5) {
                             Text("Vous avez déjà un compte ?")
                                 .font(.caption)
@@ -73,8 +88,8 @@ struct SignInView: View {
                             NavigationLink("Connectez vous") {
                                 LoginView()
                             }
-                                .font(.caption)
-                                .foregroundColor(.accent)
+                            .font(.caption)
+                            .foregroundColor(.accent)
                         }
                         .padding(0)
                         .frame(maxWidth: .infinity, alignment: .top)
@@ -89,6 +104,25 @@ struct SignInView: View {
         }
         .navigationBarBackButtonHidden()
         .ignoresSafeArea()
+        .onChange(of: viewModel.state.firstName) {
+            viewModel.checkFirstName()
+        }
+        .onChange(of: viewModel.state.lastName) {
+            viewModel.checkLastName()
+        }
+        .onChange(of: viewModel.state.email) { viewModel.checkEmail()
+        }
+        .onChange(of: viewModel.state.password) {
+            viewModel.checkPassword()
+        }
+        .onChange(of: viewModel.state.email) { viewModel.checkEmail()
+        }
+        .onChange(of: viewModel.state.password) {viewModel.checkPassword()
+        }
+        .navigationDestination(
+            isPresented: $viewModel.state.hasSignInSucceed) {
+                LoginView()
+            }
     }
 }
 
