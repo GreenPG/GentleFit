@@ -1,12 +1,17 @@
-import NIOSSL
 import Fluent
 import FluentMySQLDriver
 import FluentSQLiteDriver
+import JWT
+import NIOSSL
 import Vapor
 
 /// configures your application
 func configure(_ app: Application) async throws {
     app.http.server.configuration.port = 8081
+    app.http.server.configuration.hostname = "0.0.0.0"
+    if let jwtKey = Environment.get("JWT_KEY") {
+        app.jwt.signers.use(.hs256(key: jwtKey))
+    }
     // uncomment to serve files from /Public folder
     app.middleware
         .use(FileMiddleware(publicDirectory: app.directory.publicDirectory, defaultFile: "index.html"))

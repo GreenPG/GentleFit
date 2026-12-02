@@ -14,7 +14,7 @@ final class ActivityModel: Model, Content, @unchecked Sendable {
     @ID(key: .id)
     var id: UUID?
 
-    @Field(key: "duration_in_sec")
+    @Field(key: "duration")
     var duration: Int
 
     @Field(key: "consumed_calories")
@@ -38,5 +38,19 @@ final class ActivityModel: Model, Content, @unchecked Sendable {
         self.date = date
         self.$activitySubtype.id = activitySubtypeID
         self.$user.id = userID
+    }
+}
+
+extension ActivityModel {
+    func toDTO() -> ActivityDTO {
+        ActivityDTO(
+            id: id,
+            userID: $user.id,
+            activitySubTypeID: $activitySubtype.id,
+            activityName: $activitySubtype.value?.name ?? "",
+            durationInSeconds: duration,
+            caloriesBurned: consumedCalories,
+            activityDate: date
+        )
     }
 }
