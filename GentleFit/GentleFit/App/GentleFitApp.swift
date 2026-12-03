@@ -9,15 +9,17 @@ import SwiftUI
 
 @main
 struct GentleFitApp: App {
+
     var authManager = AuthManager.shared
     var body: some Scene {
         WindowGroup {
             if authManager.isLoggedIn == .loggedIn {
                 VStack {
-                    Text("Hello")
+                    MainView()
                 }
             } else {
                 LandingView()
+
             }
 
         }
