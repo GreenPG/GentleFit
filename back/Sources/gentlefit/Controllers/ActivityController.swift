@@ -37,13 +37,12 @@ struct ActivityController: RouteCollection {
             .grouped(JWTMiddleware())
 
         activities.get(use: getActivities)
+        activities.get("subtypes", use: getActivitySubTypes)
     }
 
     func getActivities(req: Request) async throws -> [ActivityDTO] {
         let payload = try req.auth.require(UserPayload.self)
         let query = try req.query.decode(ActivitiesQueryDTO.self)
-
-        print(query)
 
         var activitiesQuery = ActivityModel.query(on: req.db)
             .filter(\.$user.$id == payload.id)
@@ -92,5 +91,14 @@ struct ActivityController: RouteCollection {
             throw Abort(.badRequest, reason: "Invalid \(parameterName) format. Expected YYYY-MM-DD")
         }
         return date
+    }
+
+    func getActivitySubTypes(req: Request) async throws -> [ActivitySubTypeDTO] {
+        let subtypes = try await ActivitySubtypeModel
+            .query(on: req.db)
+            .with(\.$activityType)
+            .all()
+            .map( { $0.toDTO()} )
+        return subtypes
     }
 }

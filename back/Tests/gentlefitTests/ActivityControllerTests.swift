@@ -188,7 +188,7 @@ struct ActivityControllerTests {
 
             try await app.testing().test(
                 .GET,
-                "/activities?activityType=\(runningID)&minDuration=40",
+                "/activities?activitySubTypeID=\(runningID)&minDuration=40",
                 headers: ["Authorization": "Bearer \(token)"],
                 afterResponse: { res async throws in
                     #expect(res.status == .ok)
@@ -341,6 +341,48 @@ struct ActivityControllerTests {
                     #expect(res.status == .badRequest)
                 }
             )
+        }
+    }
+
+    @Test("GET /activities/subtypes return OK")
+    func testGetActivititiesSubtypes() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+            let activitySubType = try await registerActivitySubtype(app)
+
+            try await app
+                .testing()
+                .test(
+                    .GET,
+                    "/activities/subtypes",
+                    beforeRequest: { req in
+                        req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    },
+                    afterResponse: { res async throws in
+                        #expect(res.status == .ok)
+                        let data = try res.content.decode([ActivitySubTypeDTO].self)
+                        #expect(data.count == 1)
+                        #expect(data[0].id == activitySubType.id)
+                        #expect(data[0].name == activitySubType.name)
+                        #expect(data[0].activityTypeID == activitySubType.$activityType.id)
+                    }
+                )
+        }
+    }
+
+    @Test("GET /activities/subtypes without token return Unauthorized")
+    func testGetActivititiesSubtypesWithoutToken() async throws {
+        try await withApp { app in
+
+            try await app
+                .testing()
+                .test(
+                    .GET,
+                    "/activities/subtypes",
+                    afterResponse: { res async throws in
+                        #expect(res.status == .unauthorized)
+                    }
+                )
         }
     }
 }

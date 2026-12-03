@@ -34,3 +34,19 @@ func registerUser(
     }
     return user
 }
+
+func registerActivityType(_ app: Application, name: String = "Cardio") async throws -> ActivityTypeModel {
+    let activityType = ActivityTypeModel(name: name)
+    try await activityType.save(on: app.db)
+    return activityType
+}
+
+func registerActivitySubtype(_ app: Application, subtypeName: String = "Running", typeName: String = "Cardio") async throws -> ActivitySubtypeModel {
+    let activityType = try await registerActivityType(app)
+    let activitySubtype = ActivitySubtypeModel(
+        name: "Running",
+        activityTypeID: try activityType.requireID()
+    )
+    try await activitySubtype.save(on: app.db)
+    return activitySubtype
+}

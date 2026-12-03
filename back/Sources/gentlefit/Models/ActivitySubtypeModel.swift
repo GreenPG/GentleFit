@@ -31,3 +31,13 @@ final class ActivitySubtypeModel: Model, Content, @unchecked Sendable {
         self.$activityType.id = activityTypeID
     }
 }
+
+extension ActivitySubtypeModel {
+    func toDTO() -> ActivitySubTypeDTO {
+        ActivitySubTypeDTO(
+            id: id,
+            name: name,
+            activityTypeID: $activityType.id
+        )
+    }
+}
