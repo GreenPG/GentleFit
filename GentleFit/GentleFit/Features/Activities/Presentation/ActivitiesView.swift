@@ -84,6 +84,7 @@ struct ActivitiesView: View {
                     sortMenu
                     filterMenu
                     Button("", systemImage: "plus") {
+                        viewModel.state.isAddActivitySheetPresented.toggle()
                     }
                 }
             }
@@ -94,6 +95,9 @@ struct ActivitiesView: View {
                 ) {
                     viewModel.state.dateFilter = .custom(start: viewModel.state.customStartDate, end: viewModel.state.customEndDate)
                 }
+            }
+            .sheet(isPresented: $viewModel.state.isAddActivitySheetPresented) {
+                AddActivitySheet()
             }
             .task {
                 await viewModel.fetchActivitySubTypes()
@@ -248,6 +252,34 @@ private struct CustomDateRangeSheet: View {
             }
         }
         .presentationDetents([.medium])
+    }
+}
+
+struct AddActivitySheet: View {
+    @Environment(\.dismiss) var dismiss
+    var body: some View {
+        NavigationStack {
+            VStack {
+                Form {
+
+                }
+            }
+            .navigationTitle("Ajouter une activité")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("", systemImage: "xmark") {
+                        
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("", systemImage: "checkmark") {
+
+                    }
+                    .buttonStyle(.glassProminent)
+                }
+            }
+        }
     }
 }
 

@@ -130,6 +130,7 @@ struct ActivitiesUIState {
     var durationFilter: ActivityDurationFilter = .all
     var isLoading = false
     var isCustomDateSheetPresented = false
+    var isAddActivitySheetPresented = false
     var customStartDate = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
     var customEndDate = Date()
 }
