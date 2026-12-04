@@ -13,7 +13,7 @@ struct ActivityDTO: Decodable {
     var activitySubTypeID: UUID
     var activityName: String
     var durationInSeconds: Int
-    var caloriesBurned: Int
+    var caloriesBurnt: Int
     var activityDate: Date
 }
 
@@ -23,7 +23,7 @@ extension ActivityDTO {
             id: id,
             durationInSeconds: .seconds(durationInSeconds),
             date: activityDate,
-            consumedCalories: caloriesBurned,
+            consumedCalories: caloriesBurnt,
             activtyTypeID: activitySubTypeID,
             activityType: activityName
         )

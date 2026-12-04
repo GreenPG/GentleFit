@@ -8,7 +8,7 @@
 import Foundation
 
 
-struct ActivityModel: Identifiable {
+struct ActivityModel: Identifiable, Hashable {
     let id: UUID
     let durationInSeconds: Duration
     let date: Date

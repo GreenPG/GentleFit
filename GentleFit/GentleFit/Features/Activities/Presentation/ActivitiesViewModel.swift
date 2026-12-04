@@ -198,4 +198,5 @@ final class ActivitiesViewModel {
             return (min(start, end), max(start, end))
         }
     }
+
 }

@@ -84,6 +84,7 @@ struct ActivitiesView: View {
                     sortMenu
                     filterMenu
                     Button("", systemImage: "plus") {
+                        viewModel.state.isAddActivitySheetPresented.toggle()
                     }
                 }
             }
@@ -95,11 +96,19 @@ struct ActivitiesView: View {
                     viewModel.state.dateFilter = .custom(start: viewModel.state.customStartDate, end: viewModel.state.customEndDate)
                 }
             }
+            .sheet(isPresented: $viewModel.state.isAddActivitySheetPresented) {
+                AddActivitySheetView()
+            }
             .task {
                 await viewModel.fetchActivitySubTypes()
             }
             .task(id: viewModel.queryParameters) {
                 await viewModel.fetchActivities()
+            }
+            .onChange(of: viewModel.state.isAddActivitySheetPresented) {
+                Task {
+                    await viewModel.fetchActivities()
+                }
             }
         }
     }
@@ -250,6 +259,7 @@ private struct CustomDateRangeSheet: View {
         .presentationDetents([.medium])
     }
 }
+
 
 #Preview {
     ActivitiesView()
