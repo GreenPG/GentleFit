@@ -95,6 +95,9 @@ struct ActivitiesView: View {
                     viewModel.state.dateFilter = .custom(start: viewModel.state.customStartDate, end: viewModel.state.customEndDate)
                 }
             }
+            .task {
+                await viewModel.fetchActivitySubTypes()
+            }
             .task(id: viewModel.queryParameters) {
                 await viewModel.fetchActivities()
             }

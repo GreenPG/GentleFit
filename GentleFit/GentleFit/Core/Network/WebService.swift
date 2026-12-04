@@ -28,7 +28,7 @@ class WebService {
 #else
     // This ip address must be the local ip of your machine to build on an iphone in dev.
     // You can find it in "Settings" -> "Wifi" -> "Details" -> "TCP/IP"
-    static let url = "http://172.33.1.130:8081"
+    static let url = "http://172.33.1.199:8081"
 #endif
 
     init(sessionConfig: URLSessionConfiguration = .default) {

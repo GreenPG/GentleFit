@@ -120,19 +120,9 @@ enum ActivityDurationFilter: String, CaseIterable, Identifiable {
     }
 }
 
-struct ActivityTypeOption: Identifiable, Hashable {
-    let id: UUID
-    let name: String
-}
-
-struct ActivitySection: Identifiable {
-    let id: String
-    let title: String?
-    let activities: [ActivityModel]
-}
-
 struct ActivitiesUIState {
     var activities: [ActivityModel] = []
+    var availableActivityTypes: [ActivityTypeOption] = []
     var sortOption: ActivitySortOption = .date
     var sortOrder: ActivitySortOrder = .descending
     var selectedActivityTypeID: UUID? = nil

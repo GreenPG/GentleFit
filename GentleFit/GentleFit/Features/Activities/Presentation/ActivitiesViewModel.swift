@@ -12,22 +12,22 @@ import Foundation
 final class ActivitiesViewModel {
 
     var state = ActivitiesUIState()
-    private var knownActivityTypes: [UUID: String] = [:]
 
-    private static let queryDateFormatter: DateFormatter = {
+    private static var queryDateFormatter: DateFormatter {
         let formatter = DateFormatter()
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter
-    }()
+    }
 
-    private static let sectionDateFormatter: DateFormatter = {
+
+    private static var sectionDateFormatter: DateFormatter {
         let formatter = DateFormatter()
         formatter.dateStyle = .long
         formatter.timeStyle = .none
         return formatter
-    }()
+    }
 
     var groupedActivities: [ActivitySection] {
         guard !state.activities.isEmpty else { return [] }
@@ -89,14 +89,12 @@ final class ActivitiesViewModel {
     }
 
     var availableActivityTypes: [ActivityTypeOption] {
-        knownActivityTypes
-            .map { ActivityTypeOption(id: $0.key, name: $0.value) }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        state.availableActivityTypes
     }
 
     var selectedActivityTypeName: String? {
         guard let id = state.selectedActivityTypeID else { return nil }
-        return knownActivityTypes[id]
+        return state.availableActivityTypes.first(where: { $0.id == id })?.name
     }
 
     var hasActiveFilters: Bool {
@@ -141,11 +139,27 @@ final class ActivitiesViewModel {
                 responseType: [ActivityDTO].self,
                 token: KeychainManager.get("jwttoken")
             )
-            let models = data.map { $0.toModel() }
-            for model in models {
-                knownActivityTypes[model.activtyTypeID] = model.activityType
-            }
-            state.activities = models
+            state.activities = data.map { $0.toModel() }
+        } catch is CancellationError {
+            return
+        } catch let urlError as URLError where urlError.code == .cancelled {
+            return
+        } catch {
+            print(error)
+        }
+    }
+
+    func fetchActivitySubTypes() async {
+        do {
+            let data = try await WebService.shared.apiCall(
+                url: "\(WebService.url)/activities/subtypes",
+                method: .get,
+                responseType: [ActivitySubTypeDTO].self,
+                token: KeychainManager.get("jwttoken")
+            )
+            state.availableActivityTypes = data
+                .map { $0.toOption() }
+                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         } catch is CancellationError {
             return
         } catch let urlError as URLError where urlError.code == .cancelled {
