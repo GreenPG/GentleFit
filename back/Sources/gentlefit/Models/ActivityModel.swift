@@ -31,13 +31,12 @@ final class ActivityModel: Model, Content, @unchecked Sendable {
 
     init() {}
 
-    init(id: UUID? = nil, duration: Int, consumedCalories: Int, date: Date, activitySubtypeID: ActivitySubtypeModel.IDValue, userID: UserModel.IDValue) {
+    init(id: UUID? = nil, duration: Int, consumedCalories: Int, date: Date, activitySubtypeID: ActivitySubtypeModel.IDValue) {
         self.id = id
         self.duration = duration
         self.consumedCalories = consumedCalories
         self.date = date
         self.$activitySubtype.id = activitySubtypeID
-        self.$user.id = userID
     }
 }
 
@@ -49,7 +48,7 @@ extension ActivityModel {
             activitySubTypeID: $activitySubtype.id,
             activityName: $activitySubtype.value?.name ?? "",
             durationInSeconds: duration,
-            caloriesBurned: consumedCalories,
+            caloriesBurnt: consumedCalories,
             activityDate: date
         )
     }

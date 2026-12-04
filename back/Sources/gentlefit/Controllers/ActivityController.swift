@@ -37,6 +37,7 @@ struct ActivityController: RouteCollection {
             .grouped(JWTMiddleware())
 
         activities.get(use: getActivities)
+        activities.post(use: createActivity)
         activities.get("subtypes", use: getActivitySubTypes)
     }
 
@@ -100,5 +101,29 @@ struct ActivityController: RouteCollection {
             .all()
             .map( { $0.toDTO()} )
         return subtypes
+    }
+
+    func createActivity(req: Request) async throws -> Response {
+        let payload = try req.auth.require(UserPayload.self)
+        guard let _ = try await UserModel.find(payload.id, on: req.db) else {
+            throw Abort(.notFound, reason: "User doesn't exist")
+        }
+        let newActivityDTO = try req.content.decode(CreateActivityDTO.self)
+        guard let _ = try await ActivitySubtypeModel.find(newActivityDTO.activitySubTypeID, on: req.db) else {
+            throw Abort(.badRequest, reason: "Activity subtype doesn't exist")
+        }
+        guard newActivityDTO.caloriesBurnt >= 0 else {
+            throw Abort(.badRequest, reason: "caloriesBurnt must be strictly positive")
+        }
+        guard newActivityDTO.durationSeconds >= 0 else {
+            throw Abort(.badRequest, reason: "durationInSeconds must be strictly positive")
+        }
+
+        let activityToCreate = newActivityDTO.toModel()
+        activityToCreate.$user.id = payload.id
+
+        try await activityToCreate.save(on: req.db)
+
+        return try await activityToCreate.toDTO().encodeResponse(status: .created, for: req)
     }
 }

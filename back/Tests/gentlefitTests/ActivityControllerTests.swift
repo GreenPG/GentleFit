@@ -87,33 +87,34 @@ struct ActivityControllerTests {
                 consumedCalories: 250,
                 date: isoDate("2026-11-05T09:00:00Z"),
                 activitySubtypeID: runningID,
-                userID: userID
             ),
             ActivityModel(
                 duration: 60,
                 consumedCalories: 180,
                 date: isoDate("2026-11-15T14:00:00Z"),
                 activitySubtypeID: hathaID,
-                userID: userID
             ),
             ActivityModel(
                 duration: 45,
                 consumedCalories: 400,
                 date: isoDate("2026-11-20T22:00:00Z"),
                 activitySubtypeID: runningID,
-                userID: userID
             ),
             ActivityModel(
                 duration: 90,
                 consumedCalories: 600,
                 date: isoDate("2026-11-18T10:00:00Z"),
                 activitySubtypeID: runningID,
-                userID: otherUserID
             ),
         ]
 
-        for activity in activities {
-            try await activity.save(on: db)
+        for i in 0..<activities.count {
+            if i < activities.count - 1 {
+                activities[i].$user.id = userID
+            } else {
+                activities[i].$user.id = otherUserID
+            }
+            try await activities[i].save(on: db)
         }
 
         return (runningID, hathaID)
@@ -168,7 +169,7 @@ struct ActivityControllerTests {
                     #expect(activities.count == 3)
                     #expect(activities.allSatisfy { $0.userID == userID })
                     #expect(activities[0].durationInSeconds == 45)
-                    #expect(activities[0].caloriesBurned == 400)
+                    #expect(activities[0].caloriesBurnt == 400)
                     #expect(activities[0].activitySubTypeID == runningID)
                     #expect(activities[0].activityName == "running")
                     #expect(activities[1].durationInSeconds == 60)
@@ -383,6 +384,135 @@ struct ActivityControllerTests {
                         #expect(res.status == .unauthorized)
                     }
                 )
+        }
+    }
+
+    @Test("POST /activities returns Created")
+    func testPostActivitiesReturnsCreated() async throws {
+        try await withApp { app in
+            let authDTO = try await registerAndLogin(app)
+            let activitySubtype = try await registerActivitySubtype(app)
+            let date = Date()
+
+            try await app.testing().test(
+                .POST,
+                "activities",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: authDTO.token)
+                    try req.content.encode(CreateActivityDTO(
+                        activitySubTypeID: activitySubtype.requireID(),
+                        durationSeconds: 300,
+                        caloriesBurnt: 200,
+                        activityDate: date
+                    ))
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .created)
+                    let activity = try res.content.decode(ActivityDTO.self)
+                    #expect(activity.id != nil)
+                    #expect(activity.userID == authDTO.user.id)
+                    #expect(activity.activitySubTypeID == activitySubtype.id)
+                    #expect(activity.durationInSeconds == 300)
+                    #expect(activity.caloriesBurnt == 200)
+                    #expect(
+                        Calendar.current
+                            .compare(
+                                activity.activityDate,
+                                to: date,
+                                toGranularity: .second
+                            ) == .orderedSame)
+                }
+            )
+        }
+    }
+
+    @Test("POST /activities without token returns Unauthorized")
+    func testPostActivitiesWithoutTokenReturnsUnauthorized() async throws {
+        try await withApp { app in
+            try await app.testing().test(
+                .POST,
+                "activities",
+                afterResponse: { res async throws in
+                    #expect(res.status == .unauthorized)
+                }
+            )
+        }
+    }
+
+    @Test("POST /activities with invalid activity subtype id returns bad request")
+    func testPostActivitiesWithInvalidActivitySubtypeIDReturnsBadRequest() async throws {
+        try await withApp { app in
+            let authDTO = try await registerAndLogin(app)
+            let date = Date()
+
+            try await app.testing().test(
+                .POST,
+                "activities",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: authDTO.token)
+                    try req.content.encode(CreateActivityDTO(
+                        activitySubTypeID: UUID(),
+                        durationSeconds: 300,
+                        caloriesBurnt: 200,
+                        activityDate: date
+                    ))
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                }
+            )
+        }
+    }
+
+    @Test("POST /activities with invalid duration returns bad request")
+    func testPostActivitiesWithInvalidDurationReturnsBadRequest() async throws {
+        try await withApp { app in
+            let authDTO = try await registerAndLogin(app)
+            let activitySubtype = try await registerActivitySubtype(app)
+            let date = Date()
+
+            try await app.testing().test(
+                .POST,
+                "activities",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: authDTO.token)
+                    try req.content.encode(CreateActivityDTO(
+                        activitySubTypeID: activitySubtype.requireID(),
+                        durationSeconds: -300,
+                        caloriesBurnt: 200,
+                        activityDate: date
+                    ))
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                }
+            )
+        }
+    }
+
+    @Test("POST /activities with invalid burnt calories returns bad request")
+    func testPostActivitiesWithInvalidBurntCaloriesReturnsBadRequest() async throws {
+        try await withApp { app in
+            let authDTO = try await registerAndLogin(app)
+            let activitySubtype = try await registerActivitySubtype(app)
+            let date = Date()
+
+            try await app.testing().test(
+                .POST,
+                "activities",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: authDTO.token)
+                    try req.content.encode(CreateActivityDTO(
+                        activitySubTypeID: activitySubtype.requireID(),
+                        durationSeconds: 300,
+                        caloriesBurnt: -200,
+                        activityDate: date
+                    ))
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                }
+            )
         }
     }
 }

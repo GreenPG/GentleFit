@@ -14,6 +14,6 @@ struct ActivityDTO: Content {
     let activitySubTypeID: UUID
     var activityName: String
     var durationInSeconds: Int
-    var caloriesBurned: Int
+    var caloriesBurnt: Int
     var activityDate: Date
 }
