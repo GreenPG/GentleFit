@@ -27,3 +27,10 @@ final class HealthObjectiveModel: Model, Content, @unchecked Sendable {
         self.name = name
     }
 }
+
+extension HealthObjectiveModel {
+    func toDTO() -> HealthGoalDTO? {
+        guard let id else { return nil }
+        return HealthGoalDTO(id: id, name: name)
+    }
+}

@@ -78,10 +78,12 @@ extension UserModel {
             lastName: lastName,
             email: email,
             height: height,
-            weight: weightEntries.first?.weight,
+            weight: weightEntries
+                .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
+                .last?.weight,
             gender: gender,
-            healthGoal: healthObjective?.name,
-            dietaryPreferences: foodPreferences.map( { $0.name })
+            healthGoal: healthObjective?.toDTO(),
+            dietaryPreferences: foodPreferences.compactMap { $0.toDTO() }
         )
     }
 

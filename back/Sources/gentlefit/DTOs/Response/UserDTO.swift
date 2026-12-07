@@ -15,6 +15,6 @@ struct UserDTO: Content {
     let height: Int?
     let weight: Double?
     let gender: String?
-    let healthGoal: String?
-    let dietaryPreferences: [String]
+    let healthGoal: HealthGoalDTO?
+    let dietaryPreferences: [DietaryPreferenceDTO]
 }

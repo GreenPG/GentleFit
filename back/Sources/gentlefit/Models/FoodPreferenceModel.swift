@@ -27,3 +27,10 @@ final class FoodPreferenceModel: Model, Content, @unchecked Sendable {
         self.name = name
     }
 }
+
+extension FoodPreferenceModel {
+    func toDTO() -> DietaryPreferenceDTO? {
+        guard let id else { return nil }
+        return DietaryPreferenceDTO(id: id, name: name)
+    }
+}
