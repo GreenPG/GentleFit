@@ -29,8 +29,7 @@ final class FoodPreferenceModel: Model, Content, @unchecked Sendable {
 }
 
 extension FoodPreferenceModel {
-    func toDTO() -> DietaryPreferenceDTO? {
-        guard let id else { return nil }
-        return DietaryPreferenceDTO(id: id, name: name)
+    func toDTO() throws -> DietaryPreferenceDTO {
+        return try DietaryPreferenceDTO(id: requireID(), name: name)
     }
 }

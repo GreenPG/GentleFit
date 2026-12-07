@@ -22,7 +22,7 @@ struct UsersController: RouteCollection {
     func getMe(req: Request) async throws -> UserDTO {
         let payload = try req.auth.require(UserPayload.self)
         let user = try await fetchUserWithRelations(id: payload.id, on: req.db)
-        return user.toDTO()
+        return try user.toDTO()
     }
 
     func updateMe(req: Request) async throws -> UserDTO {
@@ -112,7 +112,7 @@ struct UsersController: RouteCollection {
 
         try await user.save(on: req.db)
         let updatedUser = try await fetchUserWithRelations(id: userID, on: req.db)
-        return updatedUser.toDTO()
+        return try updatedUser.toDTO()
     }
 
     private func fetchUserWithRelations(id: UUID, on db: any Database) async throws -> UserModel {

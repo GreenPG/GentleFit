@@ -63,7 +63,7 @@ struct AuthController: RouteCollection {
         let signer = JWTSigner.hs256(key: jwtKey)
         let jwToken = try signer.sign(payload)
 
-        return AuthDTO(
+        return try AuthDTO(
             token: jwToken,
             user: user.toDTO()
         )

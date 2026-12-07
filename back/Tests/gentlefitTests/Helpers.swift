@@ -141,3 +141,21 @@ func registerActivitySubtype(_ app: Application, subtypeName: String = "Running"
     try await activitySubtype.save(on: app.db)
     return activitySubtype
 }
+
+func registerHealthGoals(_ app: Application) async throws -> [HealthObjectiveModel] {
+    let gainMass = HealthObjectiveModel(name: "Mass Gain")
+    let weightLoss = HealthObjectiveModel(name: "Weight loss")
+
+    try await gainMass.save(on: app.db)
+    try await weightLoss.save(on: app.db)
+    return [gainMass, weightLoss]
+}
+
+func registerDietaryPreferences(_ app: Application) async throws -> [FoodPreferenceModel] {
+    let vege = FoodPreferenceModel(name: "Vegeterian")
+    let noGluten = FoodPreferenceModel(name: "No Gluten")
+
+    try await vege.save(on: app.db)
+    try await noGluten.save(on: app.db)
+    return [vege, noGluten]
+}
