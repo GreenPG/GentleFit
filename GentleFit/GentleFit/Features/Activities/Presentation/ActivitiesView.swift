@@ -97,13 +97,18 @@ struct ActivitiesView: View {
                 }
             }
             .sheet(isPresented: $viewModel.state.isAddActivitySheetPresented) {
-                AddActivitySheet()
+                AddActivitySheetView()
             }
             .task {
                 await viewModel.fetchActivitySubTypes()
             }
             .task(id: viewModel.queryParameters) {
                 await viewModel.fetchActivities()
+            }
+            .onChange(of: viewModel.state.isAddActivitySheetPresented) {
+                Task {
+                    await viewModel.fetchActivities()
+                }
             }
         }
     }
@@ -255,33 +260,6 @@ private struct CustomDateRangeSheet: View {
     }
 }
 
-struct AddActivitySheet: View {
-    @Environment(\.dismiss) var dismiss
-    var body: some View {
-        NavigationStack {
-            VStack {
-                Form {
-
-                }
-            }
-            .navigationTitle("Ajouter une activité")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("", systemImage: "xmark") {
-                        
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("", systemImage: "checkmark") {
-
-                    }
-                    .buttonStyle(.glassProminent)
-                }
-            }
-        }
-    }
-}
 
 #Preview {
     ActivitiesView()
