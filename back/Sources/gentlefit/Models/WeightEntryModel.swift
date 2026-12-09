@@ -31,3 +31,13 @@ final class WeightEntryModel: Model, Content, @unchecked Sendable {
         self.$user.id = userID
     }
 }
+
+extension WeightEntryModel {
+    func toDTO() -> WeightLogEntryDTO {
+        WeightLogEntryDTO(
+            id: id,
+            weight: weight,
+            loggedAt: createdAt
+        )
+    }
+}

@@ -27,3 +27,9 @@ final class HealthObjectiveModel: Model, Content, @unchecked Sendable {
         self.name = name
     }
 }
+
+extension HealthObjectiveModel {
+    func toDTO() throws -> HealthGoalDTO {
+        return try HealthGoalDTO(id: self.requireID(), name: name)
+    }
+}

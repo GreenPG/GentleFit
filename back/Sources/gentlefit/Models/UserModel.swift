@@ -71,17 +71,19 @@ final class UserModel: Model, Content, @unchecked Sendable {
 }
 
 extension UserModel {
-    func toDTO() -> UserDTO {
-        UserDTO(
+    func toDTO() throws -> UserDTO {
+        try UserDTO(
             id: id,
             firstName: firstName,
             lastName: lastName,
             email: email,
             height: height,
-            weight: weightEntries.first?.weight,
+            weight: weightEntries
+                .sorted { ($0.createdAt ?? .distantPast) < ($1.createdAt ?? .distantPast) }
+                .last?.weight,
             gender: gender,
-            healthGoal: healthObjective?.name,
-            dietaryPreferences: foodPreferences.map( { $0.name })
+            healthGoal: healthObjective?.toDTO() ?? nil,
+            dietaryPreferences: foodPreferences.compactMap { try $0.toDTO() }
         )
     }
 
