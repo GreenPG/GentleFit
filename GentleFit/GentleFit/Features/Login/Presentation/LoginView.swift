@@ -29,7 +29,7 @@ struct LoginView: View {
                         .kerning(1.2)
                         .foregroundColor(.accent)
                 }
-                .frame(width: .infinity)
+//                .frame(width: .infinity)
                 .padding(.horizontal, 0)
                 .padding(.top, 10)
                 .padding(.bottom, 0)
