@@ -18,28 +18,28 @@ final class FoodModel: Model, Content, @unchecked Sendable {
     var name: String
 
     @Field(key: "calories_per_100g")
-    var caloriesPer100g: Double
+    var caloriesPer100g: Int
 
     @Field(key: "proteins_per_100g")
-    var proteinsPer100g: Double
+    var proteinsPer100g: Int
 
     @Field(key: "glucids_per_100g")
-    var glucidsPer100g: Double
+    var glucidsPer100g: Int
 
-    @Field(key: "food_lipids")
-    var foodLipids: Double
+    @Field(key: "fats_per_100g")
+    var fatsPer100g: Int
 
-    @Siblings(through: MealFoodModel.self, from: \.$food, to: \.$meal)
-    var meals: [MealModel]
+    @Children(for: \.$food)
+    var mealFoods: [MealFoodModel]
 
     init() {}
 
-    init(id: UUID? = nil, name: String, caloriesPer100g: Double, proteinsPer100g: Double, glucidsPer100g: Double, foodLipids: Double) {
+    init(id: UUID? = nil, name: String, caloriesPer100g: Int, proteinsPer100g: Int, glucidsPer100g: Int, fatsPer100g: Int) {
         self.id = id
         self.name = name
         self.caloriesPer100g = caloriesPer100g
         self.proteinsPer100g = proteinsPer100g
         self.glucidsPer100g = glucidsPer100g
-        self.foodLipids = foodLipids
+        self.fatsPer100g = fatsPer100g
     }
 }

@@ -23,8 +23,11 @@ final class MealModel: Model, Content, @unchecked Sendable {
     @Parent(key: "user_id")
     var user: UserModel
 
-    @Siblings(through: MealFoodModel.self, from: \.$meal, to: \.$food)
-    var foods: [FoodModel]
+    @Children(for: \.$meal)
+    var mealFoods: [MealFoodModel]
+
+//    @Siblings(through: MealFoodModel.self, from: \.$meal, to: \.$food)
+//    var foods: [FoodModel]
 
     init() {}
 
@@ -33,5 +36,28 @@ final class MealModel: Model, Content, @unchecked Sendable {
         self.type = type
         self.date = date
         self.$user.id = userID
+    }
+}
+
+extension MealModel {
+    func toDTO() throws -> MealDTO {
+
+        print(self)
+        let totalCalories = mealFoods.map( { $0.getCalculatedCalories() }).reduce(0, +)
+        let totalProteins = mealFoods.map( { $0.getCalculatedProteins() }).reduce(0, +)
+        let totalFats = mealFoods.map( { $0.getCalculatedFats() }).reduce(0, +)
+        let totalCarbs = mealFoods.map( { $0.getCalculatedCarbs() }).reduce(0, +)
+
+        return MealDTO(
+            id: id!,
+            userId: try user.requireID(),
+            mealType: MealType(rawValue: type)!,
+            mealDate: date,
+            foods: try mealFoods.map( { try $0.toDTO() }),
+            totalCalories: totalCalories,
+            totalProteins: totalProteins,
+            totalCarbs: totalCarbs,
+            totalFats: totalFats
+        )
     }
 }

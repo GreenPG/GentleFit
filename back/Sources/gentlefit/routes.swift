@@ -8,4 +8,5 @@ func routes(_ app: Application) throws {
     try app.routes.register(collection: TrackingController())
     try app.routes.register(collection: HealthGoalsController())
     try app.routes.register(collection: DietaryPreferencesController())
+    try app.routes.register(collection: MealController())
 }

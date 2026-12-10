@@ -9,7 +9,7 @@ import Fluent
 import Vapor
 
 final class MealFoodModel: Model, Content, @unchecked Sendable {
-    static let schema = "is_composed_of"
+    static let schema = "meal_food"
 
     @ID(key: .id)
     var id: UUID?
@@ -34,5 +34,35 @@ final class MealFoodModel: Model, Content, @unchecked Sendable {
         self.$food.id = foodID
         self.quantity = quantity
         self.quantityType = quantityType
+    }
+}
+
+extension MealFoodModel {
+    func toDTO() throws -> MealFoodDTO {
+        MealFoodDTO(
+            foodID: try food.requireID(),
+            foodName: food.name,
+            unit: FoodUnit(rawValue: quantityType) ?? .grams,
+            quantity: quantity,
+            calculatedCalories: getCalculatedCalories(),
+            calculatedProteins: getCalculatedProteins(),
+            calculatedCarbs: getCalculatedCarbs(),
+            calculatedFats: getCalculatedFats(),
+        )
+    }
+}
+
+extension MealFoodModel {
+    func getCalculatedCalories() -> Int {
+        (food.caloriesPer100g * quantity) / 100
+    }
+    func getCalculatedProteins() -> Int {
+        (food.proteinsPer100g * quantity) / 100
+    }
+    func getCalculatedFats() -> Int {
+        (food.fatsPer100g * quantity) / 100
+    }
+    func getCalculatedCarbs() -> Int {
+        (food.glucidsPer100g * quantity) / 100
     }
 }

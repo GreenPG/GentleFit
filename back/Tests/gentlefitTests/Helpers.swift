@@ -159,3 +159,50 @@ func registerDietaryPreferences(_ app: Application) async throws -> [FoodPrefere
     try await noGluten.save(on: app.db)
     return [vege, noGluten]
 }
+
+func registerMeal(
+    _ app: Application,
+    userID: UUID,
+    mealType: MealType = .lunch,
+    foods: [FoodModel]
+) async throws-> MealModel {
+    let meal = MealModel(
+        type: mealType.rawValue,
+        date: Date(),
+        userID: userID
+    )
+
+    try await meal.save(on: app.db)
+
+    for food in foods {
+        let pivot = try MealFoodModel(
+            mealID: meal.requireID(),
+            foodID: food.requireID(),
+            quantity: 100,
+            quantityType: "grams"
+        )
+        try await pivot.save(on: app.db)
+    }
+    return meal
+}
+
+func registerFood(
+    _ app: Application,
+    name: String =  "Potatoe",
+    caloriesPer100g: Int = 100,
+    proteinsPer100g: Int = 100,
+    carbsPer100g: Int = 100,
+    fatsPer100g: Int = 100,
+) async throws -> FoodModel {
+    let food = FoodModel(
+        name: name,
+        caloriesPer100g: caloriesPer100g,
+        proteinsPer100g: proteinsPer100g,
+        glucidsPer100g: carbsPer100g,
+        fatsPer100g: fatsPer100g
+    )
+
+    try await food.save(on: app.db)
+
+    return food
+}

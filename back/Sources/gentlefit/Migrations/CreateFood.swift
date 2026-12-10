@@ -12,10 +12,10 @@ struct CreateFood: AsyncMigration {
         try await database.schema("foods")
             .id()
             .field("name", .string, .required)
-            .field("calories_per_100g", .double, .required)
-            .field("proteins_per_100g", .double, .required)
-            .field("glucids_per_100g", .double, .required)
-            .field("food_lipids", .double, .required)
+            .field("calories_per_100g", .int, .required)
+            .field("proteins_per_100g", .int, .required)
+            .field("glucids_per_100g", .int, .required)
+            .field("fats_per_100g", .int, .required)
             .create()
     }
     func revert(on database: any Database) async throws {
