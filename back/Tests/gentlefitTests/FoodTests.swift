@@ -62,4 +62,115 @@ struct FoodTests {
             })
         }
     }
+
+    @Test("POST /foods creates a custom food item and returns 201")
+    func createFoodSuccess() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+
+            let requestBody = CreateFoodDTO(
+                name: "Greek Yogurt",
+                caloriesPer100g: 59,
+                proteinsPer100g: 10,
+                carbsPer100g: 4,
+                fatsPer100g: 0
+            )
+
+            try await app.testing().test(
+                .POST,
+                "foods",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .created)
+
+                    let createdFood = try res.content.decode(FoodDTO.self)
+                    #expect(createdFood.name == "Greek Yogurt")
+                    #expect(createdFood.caloriesPer100g == 59)
+                    #expect(createdFood.proteinsPer100g == 10)
+                    #expect(createdFood.carbsPer100g == 4)
+                    #expect(createdFood.fatsPer100g == 0)
+
+                    let savedCount = try await FoodModel.query(on: app.db).count()
+                    #expect(savedCount == 1)
+                })
+        }
+    }
+
+    @Test("POST /foods returns 401 without bearer token")
+    func createFoodUnauthorized() async throws {
+        try await withApp { app in
+            let requestBody = CreateFoodDTO(
+                name: "Oats",
+                caloriesPer100g: 389,
+                proteinsPer100g: 17,
+                carbsPer100g: 66,
+                fatsPer100g: 7
+            )
+
+            try await app.testing().test(
+                .POST,
+                "foods",
+                beforeRequest: { req in
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res in
+                    #expect(res.status == .unauthorized)
+                })
+        }
+    }
+
+    @Test("POST /foods returns 400 when name is empty or whitespace")
+    func createFoodFailsWithEmptyName() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+
+            let requestBody = CreateFoodDTO(
+                name: "   ",
+                caloriesPer100g: 100,
+                proteinsPer100g: 10,
+                carbsPer100g: 10,
+                fatsPer100g: 2
+            )
+
+            try await app.testing().test(
+                .POST,
+                "foods",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                    let count = try await FoodModel.query(on: app.db).count()
+                    #expect(count == 0)
+                })
+        }
+    }
+
+    @Test("POST /foods returns 400 when nutritional values are negative")
+    func createFoodFailsWithNegativeMacros() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+
+            let requestBody = CreateFoodDTO(
+                name: "Invalid Food",
+                caloriesPer100g: -50,
+                proteinsPer100g: 10,
+                carbsPer100g: 10,
+                fatsPer100g: 2
+            )
+
+            try await app.testing().test(.POST, "foods", beforeRequest: { req in
+                req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                try req.content.encode(requestBody)
+            }, afterResponse: { res async throws in
+                #expect(res.status == .badRequest)
+                let count = try await FoodModel.query(on: app.db).count()
+                #expect(count == 0)
+            })
+        }
+    }
 }
