@@ -43,3 +43,16 @@ final class FoodModel: Model, Content, @unchecked Sendable {
         self.fatsPer100g = fatsPer100g
     }
 }
+
+extension FoodModel {
+    func toDTO() throws -> FoodDTO {
+        FoodDTO(
+            id: try requireID(),
+            name: name,
+            caloriesPer100g: caloriesPer100g,
+            proteinsPer100g: proteinsPer100g,
+            carbsPer100g: glucidsPer100g,
+            fatsPer100g: fatsPer100g
+        )
+    }
+}
