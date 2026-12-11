@@ -206,3 +206,24 @@ func registerFood(
 
     return food
 }
+
+func seedFoods(_ app: Application) async throws -> (FoodModel, FoodModel) {
+    let chicken = try await registerFood(
+        app,
+        name: "Chicken",
+        caloriesPer100g: 165,
+        proteinsPer100g: 31,
+        carbsPer100g: 0,
+        fatsPer100g: 3
+    )
+    let broccoli = try await registerFood(
+        app,
+        name: "Broccoli",
+        caloriesPer100g: 34,
+        proteinsPer100g: 3,
+        carbsPer100g: 7,
+        fatsPer100g: 0
+    )
+
+    return (chicken, broccoli)
+}

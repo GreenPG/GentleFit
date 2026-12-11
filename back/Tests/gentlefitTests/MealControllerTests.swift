@@ -129,4 +129,186 @@ struct MealRouteTests {
             }
         }
     }
+    @Test("POST /meals creates a meal and calculates nutritional totals")
+    func createMealSuccess() async throws {
+        try await withApp { app in
+            let (user, token) = try await registerAndLogin(app)
+            let (chicken, broccoli) = try await seedFoods(app)
+
+            let chickenID = try chicken.requireID()
+            let broccoliID = try broccoli.requireID()
+            let mealDate = try #require(ISO8601DateFormatter().date(from: "2026-11-30T12:30:00Z"))
+
+            let requestBody = CreateMealDTO(
+                mealType: .lunch,
+                mealDate: mealDate,
+                foods: [
+                    // 200g chicken -> 330 kcal, 62g P, 0g C, 6g F
+                    CreateMealFoodDTO(foodId: chickenID, quantity: 200, unit: .grams),
+                    // 150g broccoli  -> 51 kcal, 4g P, 10g C, 0g F
+                    CreateMealFoodDTO(foodId: broccoliID, quantity: 150, unit: .grams)
+                ]
+            )
+
+            try await app.testing().test(
+                .POST,
+                "meals",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .created)
+
+                    let createdMeal = try res.content.decode(MealDTO.self)
+                    #expect(createdMeal.userId == (user.id))
+                    #expect(createdMeal.mealType == .lunch)
+                    #expect(createdMeal.foods.count == 2)
+
+                    #expect(createdMeal.totalCalories == 381) // 330 + 51
+                    #expect(createdMeal.totalProteins == 66)  // 62 + 4
+                    #expect(createdMeal.totalCarbs == 10)     // 0 + 10
+                    #expect(createdMeal.totalFats == 6)       // 6 + 0
+
+                    let chickenItem = try #require(createdMeal.foods.first { $0.foodID == chickenID })
+                    #expect(chickenItem.foodName == "Chicken")
+                    #expect(chickenItem.quantity == 200)
+                    #expect(chickenItem.unit == .grams)
+                    #expect(chickenItem.calculatedCalories == 330)
+
+                    let broccoliItem = try #require(createdMeal.foods.first { $0.foodID == broccoliID })
+                    #expect(broccoliItem.unit == .grams)
+                    #expect(broccoliItem.calculatedCalories == 51)
+                })
+        }
+    }
+
+    @Test("POST /meals returns 401 when missing bearer token")
+    func createMealUnauthorizedWithoutToken() async throws {
+        try await withApp { app in
+            let (chicken, _) = try await seedFoods(app)
+
+            let requestBody = CreateMealDTO(
+                mealType: .breakfast,
+                mealDate: nil,
+                foods: [
+                    CreateMealFoodDTO(foodId: try chicken.requireID(), quantity: 100, unit: .grams)
+                ]
+            )
+
+            try await app.testing().test(
+                .POST,
+                "meals",
+                beforeRequest: { req in
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res in
+                    #expect(res.status == .unauthorized)
+                })
+        }
+    }
+
+    @Test("POST /meals returns 400 when foods array is empty")
+    func createMealFailsWhenFoodsArrayIsEmpty() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+
+            let requestBody = CreateMealDTO(
+                mealType: .snack,
+                mealDate: nil,
+                foods: []
+            )
+
+            try await app.testing().test(
+                .POST,
+                "meals",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                    let mealCount = try await MealModel.query(on: app.db).count()
+                    #expect(mealCount == 0)
+                })
+        }
+    }
+
+    @Test("POST /meals returns 400 when quantity is less than 1")
+    func createMealFailsWhenQuantityIsInvalid() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+            let (chicken, _) = try await seedFoods(app)
+
+            let requestBody = CreateMealDTO(
+                mealType: .dinner,
+                mealDate: nil,
+                foods: [
+                    CreateMealFoodDTO(foodId: try chicken.requireID(), quantity: -5, unit: .grams)
+                ]
+            )
+
+            try await app.testing().test(
+                .POST,
+                "meals",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .badRequest)
+                })
+        }
+    }
+
+    @Test("POST /meals returns 404 and rolls back when foodId does not exist")
+    func createMealFailsWhenFoodDoesNotExist() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+
+            let requestBody = CreateMealDTO(
+                mealType: .lunch,
+                mealDate: nil,
+                foods: [
+                    CreateMealFoodDTO(foodId: UUID(), quantity: 100, unit: .grams)
+                ]
+            )
+
+            try await app.testing().test(
+                .POST,
+                "meals",
+                beforeRequest: { req in
+                    req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                    try req.content.encode(requestBody)
+                },
+                afterResponse: { res async throws in
+                    #expect(res.status == .notFound)
+                })
+        }
+    }
+
+    @Test("POST /meals returns 400 for an invalid mealType enum value")
+    func createMealFailsWithInvalidMealType() async throws {
+        try await withApp { app in
+            let (_, token) = try await registerAndLogin(app)
+            let (chicken, _) = try await seedFoods(app)
+
+            let rawJSON = """
+                {
+                    "mealType": "brunch",
+                    "foods": [
+                        { "foodId": "\(try chicken.requireID())", "quantity": 100 }
+                    ]
+                }
+                """
+
+            try await app.testing().test(.POST, "meals", beforeRequest: { req in
+                req.headers.bearerAuthorization = BearerAuthorization(token: token)
+                req.headers.contentType = .json
+                req.body = ByteBuffer(string: rawJSON)
+            }, afterResponse: { res in
+                #expect(res.status == .badRequest)
+            })
+        }
+    }
 }

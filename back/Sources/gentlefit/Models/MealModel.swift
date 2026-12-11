@@ -26,9 +26,6 @@ final class MealModel: Model, Content, @unchecked Sendable {
     @Children(for: \.$meal)
     var mealFoods: [MealFoodModel]
 
-//    @Siblings(through: MealFoodModel.self, from: \.$meal, to: \.$food)
-//    var foods: [FoodModel]
-
     init() {}
 
     init(id: UUID? = nil, type: String, date: Date, userID: UserModel.IDValue) {
