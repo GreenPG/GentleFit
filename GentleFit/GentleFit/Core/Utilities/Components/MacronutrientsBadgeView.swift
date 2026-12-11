@@ -7,7 +7,7 @@
 import SwiftUI
 
 struct MacronutrientBadge: View {
-    let macro: Macronutrient
+    let macro: Macronutriment
     let grams: Int
 
     var body: some View {
@@ -28,7 +28,7 @@ struct MacronutrientBadge: View {
 
 #Preview {
     HStack {
-        ForEach(Macronutrient.allCases) { MacronutrientBadge(macro: $0, grams: 12) }
+        ForEach(Macronutriment.allCases) { MacronutrientBadge(macro: $0, grams: 12) }
     }
     .padding()
 }

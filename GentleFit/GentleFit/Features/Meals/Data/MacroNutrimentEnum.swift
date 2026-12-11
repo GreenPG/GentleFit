@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum Macronutrient: String, CaseIterable, Identifiable {
+enum Macronutriment: String, CaseIterable, Identifiable {
     case protein, carbohydrates, lipids
 
     var id: String { rawValue }

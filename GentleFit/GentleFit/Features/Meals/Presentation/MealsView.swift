@@ -51,6 +51,7 @@ struct MealsView: View {
                                     fats: viewModel.state.dailyNutrition.fats
                                 )
                             )
+                            .glassEffect(.clear, in: .rect(cornerRadius: 16.0))
 
                             sectionTitle("Repas")
                             MealCardView()
@@ -97,6 +98,13 @@ struct MealsView: View {
                 .presentationDetents([.medium])
                 .preferredColorScheme(.dark)
         }
+        .sheet(isPresented: $viewModel.state.isAddMealSheetPresented, onDismiss: {
+            Task {
+                await viewModel.load()
+            }
+        }) {
+            AddMealSheetView()
+        }
         .environment(viewModel)
     }
 
@@ -111,12 +119,10 @@ struct MealsView: View {
         if abs(width) > 150 {
             let isSwipingRight = width > 0
 
-            // 1. Slide current date off-screen
             withAnimation(.easeOut(duration: 0.2)) {
                 offset.width = isSwipingRight ? 500 : -500
             }
 
-            // 2. Wait for exit animation, update date, and jump to opposite side
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 if isSwipingRight {
                     viewModel.showNextDay()
@@ -135,20 +141,6 @@ struct MealsView: View {
                 offset = .zero
             }
         }
-        //            if abs(width) > 100 {
-        //                withAnimation(.easeOut(duration: 0.25)) {
-        //                    offset.width = width > 0 ? 500 : -500
-        //                }
-        //                if width < 0 {
-        //                    viewModel.showPreviousDay()
-        //                } else {
-        //                    viewModel.showNextDay()
-        //                }
-        //            } else {
-        //                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
-        //                    offset = .zero
-        //                }
-        //            }
     }
 }
 

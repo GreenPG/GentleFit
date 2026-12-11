@@ -30,12 +30,11 @@ struct NutritionalIntakesCard: View {
         }
         .foregroundStyle(.white)
         .padding(10)
-        .glassEffect(.clear, in: .rect(cornerRadius: 16.0))
     }
 }
 
 private struct MacroSummaryColumn: View {
-    let macro: Macronutrient
+    let macro: Macronutriment
     let grams: Int
 
     var body: some View {

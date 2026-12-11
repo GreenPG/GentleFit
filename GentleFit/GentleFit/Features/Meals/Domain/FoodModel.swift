@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FoodModel: Identifiable, Equatable {
+struct FoodModel: FoodProtocol {
     let id: UUID
     let name: String
     let quantityInGrams: Int
@@ -16,7 +16,7 @@ struct FoodModel: Identifiable, Equatable {
     let carbsPer100g: Int
     let fatsPer100g: Int
 
-    init(id: UUID = UUID(), name: String, quantityInGrams: Int, calories: Int, caloriesPer100g: Int, proteinsPer100g: Int, carbsPer100g: Int, fatsPer100g: Int) {
+    init(id: UUID = UUID(), name: String, quantityInGrams: Int, caloriesPer100g: Int, proteinsPer100g: Int, carbsPer100g: Int, fatsPer100g: Int) {
         self.id = id
         self.name = name
         self.quantityInGrams = quantityInGrams
@@ -43,4 +43,47 @@ extension FoodModel {
     func getFats() -> Int {
         (fatsPer100g * quantityInGrams) / 100
     }
+}
+
+extension FoodModel {
+    func withQuantity(_ grams: Int) -> FoodModel {
+        FoodModel(
+            id: id,
+            name: name,
+            quantityInGrams: grams,
+            caloriesPer100g: caloriesPer100g,
+            proteinsPer100g: proteinsPer100g,
+            carbsPer100g: carbsPer100g,
+            fatsPer100g: fatsPer100g
+        )
+    }
+
+    func asNewEntry(quantityInGrams grams: Int) -> FoodModel {
+        FoodModel(
+            id: id,
+            name: name,
+            quantityInGrams: grams,
+            caloriesPer100g: caloriesPer100g,
+            proteinsPer100g: proteinsPer100g,
+            carbsPer100g: carbsPer100g,
+            fatsPer100g: fatsPer100g
+        )
+    }
+}
+
+extension FoodModel {
+
+    func toDTO() -> FoodDTO {
+        FoodDTO(
+            foodId: id,
+            name: name,
+            quantity: quantityInGrams,
+            unity: "grams",
+            caloriesPer100g: caloriesPer100g,
+            proteinsPer100g: proteinsPer100g,
+            carbsPer100g: carbsPer100g,
+            fatsPer100g: fatsPer100g
+        )
+    }
+
 }

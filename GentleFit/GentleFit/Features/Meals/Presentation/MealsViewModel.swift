@@ -11,7 +11,7 @@ import Foundation
 final class MealsViewModel {
 
     var state = MealsUIState()
-//    private let repository: MealsRepositoryProtocol
+    private let repository = MealRepository()
     var formattedDate: String {
         Self.dateFormatter.string(from: state.selectedDate).capitalized   // "Jeudi 26/11"
     }
@@ -28,7 +28,7 @@ final class MealsViewModel {
         state.errorMessage = nil
         defer { state.isLoading = false }
         do {
-//            state.meals = try await repository.fetchMeals(for: state.selectedDate)
+            state.meals = try await repository.fetchMeals(for: state.selectedDate)
             if let _ = state.expandedMealID {
                 state.expandedMealID = state.meals.first?.id
             }
@@ -56,7 +56,7 @@ final class MealsViewModel {
     func didTapCalendar() { state.isDatePickerPresented = true }
 
     func didTapAddMeal() {
-        // TODO: présenter l'écran d'ajout de repas (navigation / coordinator)
+        state.isAddMealSheetPresented = true
     }
 }
 

@@ -15,6 +15,7 @@ struct MealsUIState {
     var selectedDate: Date = Date()
     var dayChangeDirection: DayChangeDirection = .forward
     var isDatePickerPresented = false
+    var isAddMealSheetPresented = false
     var dailyNutrition: DailyNutrition { DailyNutrition(meals: meals) }
 
 }

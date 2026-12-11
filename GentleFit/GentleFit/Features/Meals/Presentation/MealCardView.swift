@@ -68,7 +68,7 @@ struct MealRowView: View {
 
     private var header: some View {
         HStack {
-            Text(meal.name)
+            Text(meal.type.rawValue)
                 .font(.body.weight(.semibold))
                 .frame(width: 125, alignment: .leading)
             Spacer()
@@ -126,12 +126,12 @@ struct FoodRowView: View {
             HStack {
                 Text(food.name)
                 Spacer()
-                Text("\(food.quantityInGrams)")
+                Text("\(food.quantityInGrams)g")
             }
             .font(.footnote)
 
             HStack {
-                Text("\(food.getCalories())")
+                Text("\(food.getCalories())kcal")
                     .font(.subheadline)
                     .padding(10)
                 Spacer()
@@ -139,6 +139,29 @@ struct FoodRowView: View {
                     MacronutrientBadge(macro: .protein, grams: food.getProteins())
                     MacronutrientBadge(macro: .carbohydrates, grams: food.getCarbs())
                     MacronutrientBadge(macro: .lipids, grams: food.getFats())
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+    }
+}
+
+struct FoodSearchRowView: View {
+    let food: FoodItemModel
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text(food.name)
+            }
+            .font(.footnote)
+
+            HStack {
+                HStack {
+                    MacronutrientBadge(macro: .protein, grams: food.proteinsPer100g)
+                    MacronutrientBadge(macro: .carbohydrates, grams: food.carbsPer100g)
+                    MacronutrientBadge(macro: .lipids, grams: food.carbsPer100g)
                 }
             }
         }
