@@ -38,7 +38,7 @@ extension ProfileDTO {
             email: email,
             heightCm: height,
             weightKg: weight,
-            gender: UserGender(rawValue: gender ?? "Autre")!,
+            gender: UserGender(rawValue: gender ?? "") ?? nil,
             healthGoal: healthGoal,
             dietaryPreferences: dietaryPreferences
         )

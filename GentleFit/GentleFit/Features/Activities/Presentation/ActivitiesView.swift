@@ -119,12 +119,6 @@ struct ActivitiesView: View {
 }
 
 
-
-
-
-
-
-
 #Preview {
     ActivitiesView()
         .preferredColorScheme(.dark)

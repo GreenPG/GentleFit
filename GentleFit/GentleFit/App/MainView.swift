@@ -13,6 +13,9 @@ struct MainView: View {
             Tab("Activités", systemImage: "figure.run.circle") {
                 ActivitiesView()
             }
+            Tab("Repas", systemImage: "fork.knife.circle") {
+                MealsView()
+            }
             Tab("Profil", systemImage: "person.circle") {
                 ProfileView()
             }

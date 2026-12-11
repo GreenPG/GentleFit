@@ -14,7 +14,7 @@ struct ProfileModel: Identifiable, Hashable {
     let email: String
     let heightCm: Int?
     let weightKg: Double?
-    let gender: UserGender
+    let gender: UserGender?
     let healthGoal: HealthGoalDTO?
     let dietaryPreferences: [DietaryPreferenceDTO]
 }
